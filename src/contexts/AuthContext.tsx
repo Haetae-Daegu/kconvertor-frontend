@@ -17,6 +17,7 @@ type AuthContextType = {
   loading: boolean;
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshAccessToken: () => Promise<boolean>;
   isAuthenticated: boolean;
@@ -162,35 +163,62 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [refreshAccessToken]);
 
+  type AuthResponse = {
+    id: string;
+    email: string;
+    username: string;
+    access_token: string;
+    refresh_token: string;
+    created_at?: string;
+    updated_at?: string;
+  };
+
+  const handleAuthSuccess = (data: AuthResponse) => {
+    localStorage.setItem('auth_token', data.access_token);
+    localStorage.setItem('refresh_token', data.refresh_token);
+    localStorage.setItem('user_id', data.id);
+
+    setToken(data.access_token);
+    setUser({
+      id: data.id,
+      email: data.email,
+      username: data.username,
+      created_at: data.created_at || new Date().toISOString(),
+      updated_at: data.updated_at || new Date().toISOString()
+    });
+
+    axios.defaults.headers.common['Authorization'] = `Bearer ${data.access_token}`;
+
+    setupRefreshTimer();
+  };
+
+  const toAuthError = (err: unknown, fallback: string) => {
+    const error = err as AxiosError;
+    const message = error.response?.data?.message || error.message || fallback;
+    return new Error(message);
+  };
+
   const login = async (email: string, password: string) => {
     try {
       const { data } = await axios.post(`${API_URL}/auth/login`, {
         email,
         password
       });
-      
-      localStorage.setItem('auth_token', data.access_token);
-      localStorage.setItem('refresh_token', data.refresh_token);
-      localStorage.setItem('user_id', data.id);
-      
-      setToken(data.access_token);
-      setUser({
-        id: data.id,
-        email: data.email,
-        username: data.username,
-        created_at: data.created_at || new Date().toISOString(),
-        updated_at: data.updated_at || new Date().toISOString()
-      });
-      
-      axios.defaults.headers.common['Authorization'] = `Bearer ${data.access_token}`;
-      
-      setupRefreshTimer();
-      
+      handleAuthSuccess(data);
       return data;
     } catch (err: unknown) {
-      const error = err as AxiosError;
-      const message = error.response?.data?.message || error.message || 'Error connection';
-      throw new Error(message);
+      throw toAuthError(err, 'Error connection');
+    }
+  };
+
+  // credential: the Google ID token returned by the Google Sign-In button.
+  const loginWithGoogle = async (credential: string) => {
+    try {
+      const { data } = await axios.post(`${API_URL}/auth/google`, { credential });
+      handleAuthSuccess(data);
+      return data;
+    } catch (err: unknown) {
+      throw toAuthError(err, 'Google sign-in failed');
     }
   };
 
@@ -201,6 +229,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         loading,
         token,
         login, 
+        loginWithGoogle,
         logout, 
         refreshAccessToken,
         isAuthenticated: !!user 

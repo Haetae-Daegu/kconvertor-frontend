@@ -182,6 +182,11 @@ const LandingPage = () => {
                 </a>
               </div>
             </div>
+            <p className="mt-8 text-sm text-gray-500">
+              <Link href="/privacy" className="underline hover:text-blue-600 transition-colors">
+                Privacy Policy
+              </Link>
+            </p>
           </div>
         </div>
       </section>

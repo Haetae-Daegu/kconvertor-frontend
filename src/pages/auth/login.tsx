@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import GoogleSignInButton from '@/components/GoogleSignInButton';
 
 interface LoginError {
   message: string;
@@ -49,6 +50,7 @@ const Login = () => {
         <div className="absolute top-2 left-2 w-full h-full bg-yellow-400 rounded-lg border border-black"></div>
         <div className="relative p-6 bg-white shadow-lg rounded-lg border border-black">
           <h2 className="text-xl font-bold text-center mb-2">Log in Haetae</h2>
+          <GoogleSignInButton text="signin_with" />
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-gray-700">Email</label>
