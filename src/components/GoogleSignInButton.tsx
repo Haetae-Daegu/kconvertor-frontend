@@ -45,14 +45,13 @@ const GoogleSignInButton = ({ text = 'continue_with', redirectTo = '/accommodati
   };
 
   return (
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID} locale="en">
       <div className={`flex justify-center ${isLoading ? 'pointer-events-none opacity-50' : ''}`}>
         <GoogleLogin
           onSuccess={(response) => handleSuccess(response.credential)}
           onError={() => toast.error('Google sign-in failed')}
           text={text}
           shape="rectangular"
-          locale="en"
           width="300"
         />
       </div>
